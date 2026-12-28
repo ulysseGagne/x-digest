@@ -1,0 +1,139 @@
+{
+ "title": "Un fil d'actualité qui a une fin",
+ "description": "Une IA lit les publications d'un compte X, en garde cinq au plus, dit pourquoi, puis vous laisse partir.",
+ "account": "AnthropicAI",
+ "whose": "d'Anthropic",
+ "always": "Et toujours : une idée, pas une réaction; une source ou une vraie expérience; rien pour choquer; cinq au plus.",
+ "punch": "Le fil de X aussi est trié par une IA. Elle prédit combien de temps vous passerez sur chaque publication. Celle-ci garde ce qui vaut votre temps, puis vous laisse partir.",
+ "footer": [
+  "Les publications sont celles d'Anthropic, l'entreprise derrière Claude, du 12 novembre au 23 décembre 2026 : celles qui ont pu être lues, pas toutes. Claude les a lues, choisies et résumées le 27 décembre.",
+  "[Comment X trie son fil](https://github.com/xai-org/x-algorithm) · [Le code de cette page](https://github.com/ulysseGagne/x-digest) · Un projet d'Ulysse Gagné, bâti avec Claude, sans lien avec X ni Anthropic."
+ ],
+ "words": "",
+ "live": "",
+ "sentences": {
+  "2131077830750732795": "Près d'un demi-million de personnes, dans 180 pays, ont dit ce que l'IA change dans leur vie; 187 098 entretiens sont publiés.",
+  "2135163825662177436": "Anthropic a essayé une limite de vitesse : pendant 14 jours, son nouveau modèle ne pouvait pas servir à en construire de plus puissants.",
+  "2132984872176157102": "Aux États-Unis, des étudiants évitent les métiers exposés à l'IA : en informatique, les inscriptions ont baissé de presque 20 % depuis 2024.",
+  "2130380794904317956": "Quelqu'un qui fait un doctorat sur les galaxies a trouvé, avec Claude, une possible planète naine dans des données publiques de télescope.",
+  "2128191064435802542": "Une étude a demandé à environ 2 000 utilisateurs de Claude comment ils vont, puis à 600 d'entre eux six mois plus tard.",
+  "2132984863087059173": "Aux États-Unis, les travailleurs des secteurs exposés à l'IA, comme le logiciel ou la banque, sont 20 % plus productifs qu'en 2022.",
+  "2132984866165723609": "Jusqu'ici, l'IA n'a pas changé de façon visible le chômage ni les salaires aux États-Unis; pour les jeunes diplômés, c'est moins sûr.",
+  "2132907661876142081": "Chez Anthropic, les heures travaillées par des agents IA ont été multipliées par 500 depuis la fin de 2025.",
+  "2125627317263466739": "Une équipe a réécrit un logiciel central dans un autre langage, avec des agents IA pour trouver et corriger les différences.",
+  "2125341904644763678": "Un test laisse exprès une porte entrouverte, pour voir si un agent IA sort de l'espace où on l'a enfermé.",
+  "2133613462404436075": "Les découvertes que Claude propose en biologie ne sont pas confirmées par l'expérience, et certaines ne tiendront pas.",
+  "2133985631860846733": "Un prototype aide à vérifier qu'un fournisseur fait bien tourner le modèle d'IA qu'il annonce.",
+  "2135163826941436372": "Anthropic veut éviter que l'IA s'améliore plus vite que les humains ne peuvent la comprendre et la contrôler.",
+  "2133613460378243115": "Claude et des biologistes publient des centaines de découvertes possibles, avec jusqu'à 100 millions de dollars pour les vérifier en laboratoire.",
+  "2121317227618340990": "Un guide donne 10 conseils pour tester la sécurité d'un modèle d'IA avant de le mettre en service.",
+  "2135433803820892562": "De la théorie à l'expérience, un récit de la recherche de la matière noire, menée avec Claude."
+ },
+ "rules": [
+  {
+   "key": "reflechir",
+   "label": "fait réfléchir",
+   "asks": "Ce qui fait réfléchir : une idée, un fait ou une question qui reste en tête.",
+   "kept": [
+    {"id": "2131077830750732795", "why": "==Des gens racontent==, au lieu d'experts qui prédisent."},
+    {"id": "2135163825662177436", "why": "==Une entreprise se freine elle-même==, puis dit ce qu'elle en a appris."},
+    {"id": "2130380794904317956", "why": "==Tout le monde avait ces données.== Il manquait quelqu'un pour poser la question."},
+    {"id": "2132984872176157102", "why": "==Ce qu'on croit de l'IA== suffit à changer un choix de carrière."},
+    {"id": "2128191064435802542", "why": "==Est-ce que ça nous fait du bien?== La même question, posée deux fois, à six mois d'écart."}
+   ]
+  },
+  {
+   "key": "travail",
+   "label": "change le travail",
+   "asks": "Ce qui change le travail : des métiers, des tâches ou des équipes, avec des faits.",
+   "kept": [
+    {"id": "2132984863087059173", "why": "==Un chiffre, pas une promesse== : les secteurs moins exposés, eux, ont peu bougé."},
+    {"id": "2132984866165723609", "why": "==Le contraire de ce qu'on entend== : l'effet qu'on craint n'est pas encore dans les chiffres."},
+    {"id": "2132907661876142081", "why": "==Une équipe qui vit déjà avec des agents==, et ce que ça change au travail de chacun."},
+    {"id": "2132984872176157102", "why": "==La relève change de voie== : un fait à connaître avant de recruter."},
+    {"id": "2125627317263466739", "why": "==Un vrai chantier, raconté par ceux qui l'ont fait== : ce que les agents ont pris en charge, et comment."}
+   ]
+  },
+  {
+   "key": "risques",
+   "label": "peut mal tourner",
+   "asks": "Ce qui peut mal tourner : un risque ou une erreur, et ce qu'on peut y faire.",
+   "kept": [
+    {"id": "2125341904644763678", "why": "==Un agent peut faire plus que ce qu'on lui demande== : mieux vaut le savoir avant de lui donner des accès."},
+    {"id": "2133613462404436075", "why": "==Une IA convaincante peut se tromper== : ici, c'est l'entreprise elle-même qui le dit."},
+    {"id": "2133985631860846733", "why": "==Vous payez pour un modèle : est-ce bien celui-là?== Une preuve, au lieu d'une promesse."},
+    {"id": "2135163826941436372", "why": "==Le risque, nommé par ceux qui construisent ces modèles==, avec des données publiées."}
+   ]
+  },
+  {
+   "key": "demain",
+   "label": "me sert dès demain",
+   "asks": "Ce qui me sert dès demain : quelque chose à lire, à copier ou à essayer dans mon travail.",
+   "kept": [
+    {"id": "2121317227618340990", "why": "==Dix conseils à garder sous la main==, pour savoir quoi demander avant d'adopter un outil d'IA."},
+    {"id": "2131077830750732795", "why": "==À lire librement== : de vraies réponses, pour préparer une discussion sur l'IA avec votre équipe."}
+   ]
+  },
+  {
+   "key": "science",
+   "label": "fait avancer la science",
+   "asks": "Ce qui fait avancer la science : une découverte, ou une nouvelle façon d'en faire.",
+   "kept": [
+    {"id": "2130380794904317956", "why": "==Une découverte faite hors de son domaine== : les galaxies, pas les planètes."},
+    {"id": "2133613460378243115", "why": "==L'IA propose, des scientifiques vérifient== : chacun son rôle."},
+    {"id": "2135433803820892562", "why": "==Une des grandes questions sans réponse==, racontée par quelqu'un qui y travaille."}
+   ]
+  }
+ ],
+ "read": [
+  {"id": "2120841731302154708", "date": "2026-11-12"},
+  {"id": "2121272083863011714", "date": "2026-11-13"},
+  {"id": "2121317227618340990", "date": "2026-11-13"},
+  {"id": "2123196808675405860", "date": "2026-11-18"},
+  {"id": "2125341904644763678", "date": "2026-11-24"},
+  {"id": "2125365268381929637", "date": "2026-11-24"},
+  {"id": "2125627317263466739", "date": "2026-11-25"},
+  {"id": "2127538548119339339", "date": "2026-11-30"},
+  {"id": "2128191064435802542", "date": "2026-12-02"},
+  {"id": "2128328091781226844", "date": "2026-12-02"},
+  {"id": "2128932614069444731", "date": "2026-12-04"},
+  {"id": "2129264898932899987", "date": "2026-12-05"},
+  {"id": "2130380794904317956", "date": "2026-12-08"},
+  {"id": "2130380800130420948", "date": "2026-12-08"},
+  {"id": "2130380802764746820", "date": "2026-12-08"},
+  {"id": "2130380804639375667", "date": "2026-12-08"},
+  {"id": "2130790798488994004", "date": "2026-12-09"},
+  {"id": "2131077830750732795", "date": "2026-12-10"},
+  {"id": "2131077848182280495", "date": "2026-12-10"},
+  {"id": "2131077849541198230", "date": "2026-12-10"},
+  {"id": "2131186019987063040", "date": "2026-12-10"},
+  {"id": "2131398848014888976", "date": "2026-12-11"},
+  {"id": "2131398850896376021", "date": "2026-12-11"},
+  {"id": "2132907661876142081", "date": "2026-12-15"},
+  {"id": "2132933588140392879", "date": "2026-12-15"},
+  {"id": "2132954170550554648", "date": "2026-12-15"},
+  {"id": "2132984863087059173", "date": "2026-12-15"},
+  {"id": "2132984866165723609", "date": "2026-12-15"},
+  {"id": "2132984872176157102", "date": "2026-12-15"},
+  {"id": "2132984874864623960", "date": "2026-12-15"},
+  {"id": "2132984876642996438", "date": "2026-12-15"},
+  {"id": "2132995845255803075", "date": "2026-12-15"},
+  {"id": "2133219165183918547", "date": "2026-12-16"},
+  {"id": "2133613460378243115", "date": "2026-12-17"},
+  {"id": "2133613462404436075", "date": "2026-12-17"},
+  {"id": "2133613464740614466", "date": "2026-12-17"},
+  {"id": "2133613466539762175", "date": "2026-12-17"},
+  {"id": "2133613472479064284", "date": "2026-12-17"},
+  {"id": "2133613476178256299", "date": "2026-12-17"},
+  {"id": "2133613477864284239", "date": "2026-12-17"},
+  {"id": "2133613684727615524", "date": "2026-12-17"},
+  {"id": "2133985631860846733", "date": "2026-12-18"},
+  {"id": "2133985634301911250", "date": "2026-12-18"},
+  {"id": "2135070130212159638", "date": "2026-12-21"},
+  {"id": "2135097431272693850", "date": "2026-12-21"},
+  {"id": "2135163825662177436", "date": "2026-12-21"},
+  {"id": "2135163826941436372", "date": "2026-12-21"},
+  {"id": "2135433803820892562", "date": "2026-12-22"},
+  {"id": "2135847190467641383", "date": "2026-12-23"}
+ ]
+}

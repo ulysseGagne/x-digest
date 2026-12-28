@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>%%TITLE%%</title>
+<meta name="description" content="%%DESCRIPTION%%">
+<meta property="og:title" content="%%TITLE%%">
+<meta property="og:description" content="%%DESCRIPTION%%">
+<meta property="og:image" content="%%ADDRESS%%images/apercu.png">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:url" content="%%ADDRESS%%">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_CA">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M5 6h22M5 12h22' stroke='%23999' stroke-width='3'/%3E%3Cpath d='M5 17h22v10H5z' fill='%23111'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --paper: #fff; --ink: #222; --soft: #5c5c5c; --hairline: #e0e0e0; --wash: #f5f5f5; --link: #06c;
+    --mark: #ffec99; --mark-ink: #222; --bar: #cfcfcf; --stop: #111; --stop-ink: #fff; --stop-soft: #b9b9b9;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #1c1c1c; --ink: #dadada; --soft: #b3b3b3; --hairline: #3a3a3a; --wash: #282828; --link: #2997ff;
+      --mark: #6b5a12; --mark-ink: #fff; --bar: #4a4a4a; --stop: #ececec; --stop-ink: #111; --stop-soft: #555;
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--paper); color: var(--ink); -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0 auto; max-width: 69rem; padding: 1.1rem 1.25rem 2.5rem;
+    font: 1rem/1.5 ui-sans-serif, -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, sans-serif;
+  }
+  a { color: var(--link); text-underline-offset: .15em; }
+  a:hover { text-decoration-thickness: 2px; }
+  :is(a, button, summary):focus-visible, input:focus-visible + span { outline: 2px solid var(--link); outline-offset: 2px; border-radius: 4px; }
+
+  /* What it is, then its numbers, then the same numbers drawn: one line for each post read */
+  h1 { margin: 0; font-size: clamp(1.9rem, 1.2rem + 2.6vw, 4rem); line-height: 1.1; letter-spacing: -.02em; text-wrap: balance; }
+  .numbers { margin: .5rem 0 0; font-size: 1.0625rem; text-wrap: pretty; }
+  .numbers span { white-space: nowrap; }
+  .numbers i { font-style: normal; }
+  .strip { display: flex; align-items: flex-end; gap: clamp(1px, .45vw, 5px); height: 2.25rem; margin: .9rem 0 0; }
+  .strip i { flex: 1; height: 38%; background: var(--bar); transition: height .35s cubic-bezier(.2, .8, .2, 1), background .35s; }
+  .strip i.kept { height: 100%; background: var(--ink); }
+
+  /* The rule to change */
+  fieldset { margin: 1.5rem 0 0; padding: 0; border: 0; min-width: 0; }
+  legend { padding: 0; font-size: 1.25rem; font-weight: 700; line-height: 1.3; }
+  .choices { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .6rem; }
+  .choices > em { font-style: normal; margin-right: .1rem; }
+  .choices label { position: relative; cursor: pointer; }
+  .choices label[hidden] { display: none; }
+  .choices input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+  .choices span {
+    display: flex; align-items: center; min-height: 2.75rem; padding: .3rem .85rem; border: 1px solid var(--hairline);
+    border-radius: 4px; transition: background .2s, border-color .2s;
+  }
+  .choices label:hover span { background: var(--wash); }
+  .choices input:checked + span { background: var(--mark); color: var(--mark-ink); border-color: transparent; font-weight: 600; }
+
+  /* The posts kept */
+  ol.posts { list-style: none; margin: 1.25rem 0 0; padding: 0; counter-reset: post; }
+  .posts li {
+    counter-increment: post; position: relative; padding: 1rem 0 1.1rem 2.25rem; border-top: 1px solid var(--hairline);
+    background: var(--paper);
+  }
+  .posts li::before { content: counter(post); position: absolute; left: 0; top: 1rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .posts p { margin: 0; text-wrap: pretty; }
+  .posts .says { font-size: 1.125rem; line-height: 1.4; }
+  .posts .why { margin-top: .45rem; }
+  .posts .from { margin-top: .45rem; font-size: .875rem; color: var(--soft); }
+  mark { color: var(--mark-ink); background: linear-gradient(var(--mark), var(--mark)) no-repeat 0 0 / 100% 100%; padding: .05em .2em; margin: 0 -.05em; border-radius: 2px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+
+  /* Where it stops */
+  .stop { background: var(--stop); color: var(--stop-ink); padding: 2.25rem 1.5rem; border-radius: 4px; }
+  .stop h2 { margin: 0; font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.5rem); line-height: 1.15; letter-spacing: -.015em; text-wrap: balance; }
+  .stop p { margin: .6rem 0 0; text-wrap: pretty; }
+  .stop .soft { margin-top: 1.25rem; color: var(--stop-soft); }
+  .stop .did { color: var(--stop-ink); }
+  .stop a { color: inherit; }
+  .stop fieldset { margin-top: 1.4rem; }
+  .stop legend { font-size: 1rem; }
+  .stop .choices span { min-width: 2.75rem; justify-content: center; border-color: var(--stop-soft); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .stop .choices label:hover span { background: transparent; border-color: var(--stop-ink); }
+  .stop .choices input:checked + span { background: var(--stop-ink); color: var(--stop); border-color: var(--stop-ink); }
+
+  /* The other rules, the text Claude gets, and where all this comes from */
+  main { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .side { display: contents; }
+  .rules { order: 1; }
+  .digest { order: 2; }
+  .others { order: 3; margin-top: 1.75rem; }
+  .others p { margin: 0; text-wrap: pretty; }
+  details { margin-top: .5rem; }
+  summary { display: flex; align-items: center; gap: .35rem; min-height: 2.75rem; cursor: pointer; font-weight: 600; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::before {
+    content: ""; flex: none; width: 1.5rem; height: 1.5rem; margin-left: -.45rem; background: var(--ink);
+    clip-path: polygon(38% 28%, 38% 72%, 72% 50%); transition: transform .2s;
+  }
+  details[open] > summary::before { transform: rotate(90deg); }
+  .asked { padding: 1rem 1.1rem; background: var(--wash); border-radius: 4px; font-size: .9375rem; white-space: pre-line; }
+  footer { margin-top: 1.5rem; font-size: .8125rem; color: var(--soft); max-width: 46rem; }
+  footer p { margin: 0 0 .5rem; text-wrap: pretty; }
+  footer a { color: inherit; }
+
+  /* The visitor's own words, and the account to read: there only when their server is */
+  .field { display: flex; gap: .5rem; margin-top: .6rem; max-width: 30rem; }
+  .field input {
+    flex: 1; min-width: 0; min-height: 2.75rem; padding: .3rem .85rem; border: 1px solid var(--hairline); border-radius: 4px;
+    font: inherit; color: inherit; background: var(--paper);
+  }
+  .field input::placeholder { color: var(--soft); opacity: 1; }
+  .field input:focus-visible { outline: 2px solid var(--link); outline-offset: 1px; }
+  .field.mine input { background: var(--mark); color: var(--mark-ink); border-color: transparent; font-weight: 600; }
+  .field button {
+    flex: none; min-height: 2.75rem; padding: .3rem 1rem; border: 0; border-radius: 4px; font: inherit; font-weight: 600;
+    color: var(--paper); background: var(--ink); cursor: pointer;
+  }
+  .note { margin: .5rem 0 0; color: var(--soft); }
+  .note:empty { display: none; }
+  .reading .strip i { animation: read 1.1s calc(var(--i) * 22ms) infinite; }
+  .reading .digest { opacity: .35; transition: opacity .3s; }
+  @keyframes read { 0%, 60%, 100% { height: 38%; background: var(--bar); } 20% { height: 80%; background: var(--soft); } }
+
+  /* Wide enough: the rules beside the posts */
+  @media (min-width: 56rem) {
+    body { padding: clamp(1.5rem, 5vh, 3.5rem) 2.5rem 3rem; }
+    .numbers { font-size: 1.25rem; }
+    .strip { height: 3rem; margin-top: 1.25rem; }
+    main { grid-template-columns: 19rem minmax(0, 1fr); column-gap: 4rem; margin-top: 2rem; }
+    .side { display: block; position: sticky; top: 1.5rem; align-self: start; }
+    .side:has(details[open]) { position: static; }
+    .rules fieldset:first-child { margin-top: 0; }
+    .rules .choices { flex-direction: column; align-items: stretch; }
+    ol.posts { margin-top: 0; }
+    .posts li:first-child { border-top: 0; padding-top: 0; }
+    .posts li:first-child::before { top: 0; }
+    .stop { padding: 3rem 2.25rem; }
+    footer { margin-left: 23rem; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .fresh mark { animation: sweep .5s .15s cubic-bezier(.2, .8, .2, 1) backwards; }
+    @keyframes sweep { from { background-size: 0 100%; } }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>%%HEADING%%</h1>
+  <p class="numbers"><span>Une IA a lu <b class="read">%%READ%%&nbsp;publications</b> <i class="whose">%%WHOSE%%</i></span> <span>sur X · <b class="kept">%%KEPT%%</b></span> · <span>la raison de chacune</span></p>
+  <div class="strip" role="img" aria-label="%%READ%% publications lues, %%KEPT%%">%%STRIP%%</div>
+</header>
+
+<main>
+  <div class="side">
+    <section class="rules">
+%%ACCOUNT_FIELD%%      <fieldset>
+        <legend>Qu’est-ce qui vaut votre temps?</legend>
+        <div class="choices what"><em>Ce qui…</em>%%CHOICES%%</div>
+      </fieldset>
+%%WORDS_FIELD%%    </section>
+    <section class="others">
+      <p>%%ALWAYS%%</p>
+      <details>
+        <summary>Les règles, mot pour mot</summary>
+        <div class="asked">%%RULES%%
+
+<b>Ce qui vaut son temps&nbsp;:</b> <mark class="now">%%RULE_NOW%%</mark></div>
+      </details>
+    </section>
+  </div>
+
+  <section class="digest">
+    <ol class="posts">%%POSTS%%</ol>
+    <section class="stop">
+      <h2>C’est tout pour aujourd’hui.</h2>
+      <p class="said">Rien d’important n’attend plus bas.</p>
+      <fieldset class="end">
+        <legend>On s’arrête après</legend>
+        <div class="choices when">%%STOPS%%</div>
+      </fieldset>
+      <p class="soft"><span class="did"></span> %%PUNCH%%</p>
+%%FURTHER%%    </section>
+  </section>
+</main>
+
+<footer>%%FOOTER%%</footer>
+
+<script>
+var DIGEST = %%DATA%%;
+
+(function () {
+  var $ = function (selector) { return document.querySelector(selector); };
+  var each = function (list, what) { Array.prototype.forEach.call(list, what); };
+  var list = $(".posts"), stop = $(".stop"), strip = $(".strip"), said = $(".said"), note = $(".note");
+  var calm = matchMedia("(prefers-reduced-motion: reduce)");
+  var ease = "cubic-bezier(.2, .8, .2, 1)";
+  var MONTHS = "janvier février mars avril mai juin juillet août septembre octobre novembre décembre".split(" ");
+
+  // What's on the page: the posts read, and the ones a rule kept, in order
+  var now = { account: DIGEST.account, read: DIGEST.read, kept: DIGEST.rules[checked("what")].kept };
+
+  function checked(name) { var input = $("input[name=" + name + "]:checked"); return input ? input.value : ""; }
+  function count(n) { return n === 0 ? "aucune gardée" : n === 1 ? "1 gardée" : n + " gardées"; }
+
+  /* The places where it can stop: after all that passed, after three, after one */
+  function stops() {
+    var picked = null;
+    each(document.querySelectorAll("input[name=when]"), function (input, i) {
+      var label = input.parentNode;
+      label.hidden = i > 0 && +input.value >= now.kept.length;
+      if (i === 0) label.lastChild.textContent = now.kept.length;
+      if (input.checked && !label.hidden) picked = input;
+    });
+    if (!picked) $("input[name=when]").checked = true;
+    $(".end").hidden = now.kept.length < 2;
+  }
+
+  /* A rule, or the place where it stops, has changed */
+  function show() {
+    stops();
+    var passes = now.kept.slice(0, +checked("when"));
+    var before = {}, stopWas = stop.getBoundingClientRect().top;
+    each(list.children, function (item) { before[item.dataset.id] = item.getBoundingClientRect().top; });
+
+    list.innerHTML = passes.map(function (post) { return post.html; }).join("");
+    var ids = passes.map(function (post) { return post.id; });
+    if (strip.children.length !== now.read.length) strip.innerHTML = now.read.map(function (id, i) { return '<i style="--i:' + i + '"></i>'; }).join("");
+    each(strip.children, function (line, i) { line.className = ids.indexOf(now.read[i]) < 0 ? "" : "kept"; });
+    $(".numbers .read").textContent = now.read.length + "\u00a0publications";
+    $(".numbers .kept").textContent = count(passes.length).replace(" ", "\u00a0");
+    strip.setAttribute("aria-label", now.read.length + " publications lues, " + count(passes.length));
+    said.textContent = now.kept.length === 0 ? "Rien ne passe cette fois, et rien n’est ajouté pour remplir."
+      : passes.length < now.kept.length ? "Les autres attendront. Rien d’important ne se perd."
+      : passes.length < 3 ? (passes.length === 1 ? "Une seule passe" : "Deux passent") + ", et rien n’est ajouté pour remplir."
+      : "Rien d’important n’attend plus bas.";
+
+    if (calm.matches) return;
+    each(list.children, function (item, i) {
+      var was = before[item.dataset.id];
+      item.classList.add("fresh");
+      if (was === undefined) item.animate([{ opacity: 0, transform: "translateY(14px)" }, { opacity: 1, transform: "none" }], { duration: 380, delay: i * 45, easing: ease, fill: "backwards" });
+      else item.animate([{ transform: "translateY(" + (was - item.getBoundingClientRect().top) + "px)" }, { transform: "none" }], { duration: 380, easing: ease });
+    });
+    stop.animate([{ transform: "translateY(" + (stopWas - stop.getBoundingClientRect().top) + "px)" }, { transform: "none" }], { duration: 420, easing: ease });
+  }
+
+  document.addEventListener("change", function (event) {
+    if (event.target.name === "when") {
+      did(+event.target.value < now.kept.length ? "Vous avez avancé la fin : " + event.target.value + " au lieu de " + now.kept.length + "." : "");
+      return show();
+    }
+    if (event.target.name !== "what") return;
+    var rule = DIGEST.rules[event.target.value];
+    $(".now").textContent = rule.asks;
+    if (mine) { mine.classList.remove("mine"); say(""); }
+    if (now.account !== DIGEST.account) return read(now.account, event.target.value);
+    keep(rule.kept);
+    show();
+  });
+
+  /* What the visitor just did, in one line, before the last word */
+  function did(text) { $(".did").textContent = text.replace(" :", "\u00a0:"); }
+  function keep(kept) {
+    var before = now.kept.map(function (post) { return post.id; });
+    var changed = kept.filter(function (post) { return before.indexOf(post.id) < 0; }).length;
+    now.kept = kept;
+    did(changed ? "Vous avez changé une règle : " + (changed === kept.length ? "tout a changé avec elle." : changed + " publication" + (changed > 1 ? "s" : "") + " sur " + kept.length + (changed > 1 ? " ont" : " a") + " changé avec elle.") : "");
+  }
+
+  /* What a server sent back: text, never HTML */
+  function plain(text) { return String(text).replace(/[&<>"]/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
+  function french(text) {
+    return plain(text).replace(/'/g, "’").replace(/« /g, "«\u00a0").replace(/ ([»:%$])/g, "\u00a0$1").replace(/==(.+?)==/g, "<mark>$1</mark>").replace(/==/g, "");
+  }
+  function drawn(account, post) {
+    var day = post.date.split("-");
+    return { id: post.id, html: '<li data-id="' + plain(post.id) + '"><p class="says">' + french(post.says) + '</p><p class="why">' + french(post.why) + '</p><p class="from">' + (+day[2] === 1 ? "1er" : +day[2]) + " " + MONTHS[day[1] - 1] + ' · <a href="https://x.com/' + plain(account) + "/status/" + plain(post.id) + '" rel="noopener">la publication, sur&nbsp;X</a>&nbsp;↗</p></li>' };
+  }
+
+  var SORRY = {
+    compte: "Ce n’est pas l’adresse d’un compte. Par exemple : x.com/AnthropicAI",
+    regle: "Quelques mots suffisent, 120 caractères au plus.",
+    absent: "Ce compte n’existe pas, ou X l’a suspendu. Essayez-en un autre.",
+    prive: "Ce compte est privé. Essayez-en un autre.",
+    vide: "Ce compte n’a rien publié récemment. Essayez-en un autre.",
+    assez: "C’est tout pour aujourd’hui. Revenez demain.",
+    complet: "La démo a fini sa journée. Revenez demain.",
+    panne: "La lecture n’a pas marché. Réessayez dans une minute."
+  };
+  function say(text) { if (note) note.textContent = text; }
+
+  /* Ask a server: the posts light up one after the other while Claude reads */
+  var asking = 0;
+  function ask(address, question, then) {
+    var turn = ++asking;
+    document.body.classList.add("reading");
+    say("Claude lit…");
+    fetch(address, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(question) })
+      .then(function (answer) { return answer.json(); })
+      .catch(function () { return { why: "panne" }; })
+      .then(function (answer) {
+        if (turn !== asking) return; // another question went out since
+        document.body.classList.remove("reading");
+        if (!answer.kept) return say(SORRY[answer.why] || SORRY.panne);
+        say("");
+        then(answer);
+        show();
+      });
+  }
+
+  /* The visitor's own words */
+  var mine = $(".words");
+  if (mine) mine.addEventListener("submit", function (event) {
+    event.preventDefault();
+    var words = mine.elements.words.value.trim();
+    if (!words) return mine.elements.words.focus();
+    mine.elements.words.blur();
+    var picked = $("input[name=what]:checked");
+    if (picked) picked.checked = false;
+    mine.classList.add("mine");
+    $(".now").textContent = words;
+    if (now.account !== DIGEST.account) return read(now.account, words);
+    ask("%%WORDS%%", { rule: words }, function (answer) { keep(answer.kept.map(function (post) { return drawn(DIGEST.account, post); })); });
+  });
+
+  /* Another account: on the live page only */
+  function read(account, rule) {
+    ask("/digest", { account: account, rule: rule }, function (answer) {
+      $(".whose").textContent = "de @" + answer.account;
+      now = { account: answer.account, read: answer.read, kept: answer.kept.map(function (post) { return drawn(answer.account, post); }) };
+      did("");
+    });
+  }
+  var account = $(".account");
+  if (account) account.addEventListener("submit", function (event) {
+    event.preventDefault();
+    var name = account.elements.account.value.trim();
+    if (!name) return account.elements.account.focus();
+    account.elements.account.blur();
+    read(name, checked("what") || (mine && mine.elements.words.value.trim()) || Object.keys(DIGEST.rules)[0]);
+  });
+})();
+</script>
+</body>
+</html>
