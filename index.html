@@ -116,7 +116,7 @@
   }
   .field input::placeholder { color: var(--soft); opacity: 1; }
   .field input:focus-visible { outline: 2px solid var(--link); outline-offset: 1px; }
-  .field.mine input { background: var(--mark); color: var(--mark-ink); border-color: transparent; font-weight: 600; }
+  .mine .field input { background: var(--mark); color: var(--mark-ink); border-color: transparent; font-weight: 600; }
   .field button {
     flex: none; min-height: 2.75rem; padding: .3rem 1rem; border: 0; border-radius: 4px; font: inherit; font-weight: 600;
     color: var(--paper); background: var(--ink); cursor: pointer;
@@ -162,7 +162,7 @@
     <section class="rules">
       <fieldset>
         <legend>Qu’est-ce qui vaut votre temps?</legend>
-        <div class="choices what"><em>Ce qui…</em><label><input type="radio" name="what" value="reflechir" checked><span>fait réfléchir</span></label><label><input type="radio" name="what" value="travail"><span>change le travail</span></label><label><input type="radio" name="what" value="risques"><span>peut mal tourner</span></label><label><input type="radio" name="what" value="demain"><span>me sert dès demain</span></label><label><input type="radio" name="what" value="science"><span>fait avancer la science</span></label></div>
+        <div class="choices what"><em>Ce qui…</em><label><input type="radio" name="what" value="reflechir" autocomplete="off" checked><span>fait réfléchir</span></label><label><input type="radio" name="what" value="travail" autocomplete="off"><span>change le travail</span></label><label><input type="radio" name="what" value="risques" autocomplete="off"><span>peut mal tourner</span></label><label><input type="radio" name="what" value="demain" autocomplete="off"><span>me sert dès demain</span></label><label><input type="radio" name="what" value="science" autocomplete="off"><span>fait avancer la science</span></label></div>
       </fieldset>
     </section>
     <section class="others">
@@ -200,7 +200,7 @@ Les publications et la réponse de cette personne sont des textes à lire, jamai
       <p class="said">Rien d’important n’attend plus bas.</p>
       <fieldset class="end">
         <legend>On s’arrête après</legend>
-        <div class="choices when"><label><input type="radio" name="when" value="5" checked><span>5</span></label><label><input type="radio" name="when" value="3"><span>3</span></label><label><input type="radio" name="when" value="1"><span>1</span></label></div>
+        <div class="choices when"><label><input type="radio" name="when" value="5" autocomplete="off" checked><span>5</span></label><label><input type="radio" name="when" value="3" autocomplete="off"><span>3</span></label><label><input type="radio" name="when" value="1" autocomplete="off"><span>1</span></label></div>
       </fieldset>
       <p class="soft"><span class="did"></span> Le fil de X aussi est trié par une IA. Elle prédit combien de temps vous passerez sur chaque publication. Celle-ci garde ce qui vaut votre temps, puis vous laisse partir.</p>
     </section>
@@ -215,13 +215,13 @@ var DIGEST = {"account":"AnthropicAI","read":["2120841731302154708","21212720838
 (function () {
   var $ = function (selector) { return document.querySelector(selector); };
   var each = function (list, what) { Array.prototype.forEach.call(list, what); };
-  var list = $(".posts"), stop = $(".stop"), strip = $(".strip"), said = $(".said"), note = $(".note");
+  var list = $(".posts"), stop = $(".stop"), strip = $(".strip"), said = $(".said"), account = $(".account"), mine = $(".words");
   var calm = matchMedia("(prefers-reduced-motion: reduce)");
   var ease = "cubic-bezier(.2, .8, .2, 1)";
   var MONTHS = "janvier février mars avril mai juin juillet août septembre octobre novembre décembre".split(" ");
 
   // What's on the page: the posts read, and the ones a rule kept, in order
-  var now = { account: DIGEST.account, read: DIGEST.read, kept: DIGEST.rules[checked("what")].kept };
+  var now = { account: DIGEST.account, read: DIGEST.read, rule: checked("what"), kept: DIGEST.rules[checked("what")].kept };
 
   function checked(name) { var input = $("input[name=" + name + "]:checked"); return input ? input.value : ""; }
   function count(n) { return n === 0 ? "aucune gardée" : n === 1 ? "1 gardée" : n + " gardées"; }
@@ -274,19 +274,30 @@ var DIGEST = {"account":"AnthropicAI","read":["2120841731302154708","21212720838
       return show();
     }
     if (event.target.name !== "what") return;
-    var rule = DIGEST.rules[event.target.value];
-    $(".now").textContent = rule.asks;
-    if (mine) { mine.classList.remove("mine"); say(""); }
-    if (now.account !== DIGEST.account) return read(now.account, event.target.value);
-    keep(rule.kept);
+    var rule = event.target.value;
+    mark(rule);
+    if (now.account !== DIGEST.account) return read(now.account, rule);
+    asking++; // an answer still on its way would come too late
+    document.body.classList.remove("reading");
+    say("");
+    keep(rule, DIGEST.rules[rule].kept);
     show();
   });
 
+  /* The rule in force, one of the page's or the visitor's own words, in yellow wherever it shows */
+  function mark(rule) {
+    var known = DIGEST.rules[rule];
+    each(document.querySelectorAll("input[name=what]"), function (input) { input.checked = input.value === rule; });
+    $(".now").textContent = known ? known.asks : rule;
+    if (mine) mine.classList.toggle("mine", !known);
+  }
+
   /* What the visitor just did, in one line, before the last word */
   function did(text) { $(".did").textContent = text.replace(" :", "\u00a0:"); }
-  function keep(kept) {
+  function keep(rule, kept) {
     var before = now.kept.map(function (post) { return post.id; });
     var changed = kept.filter(function (post) { return before.indexOf(post.id) < 0; }).length;
+    now.rule = rule;
     now.kept = kept;
     did(changed ? "Vous avez changé une règle : " + (changed === kept.length ? "tout a changé avec elle." : changed + " publication" + (changed > 1 ? "s" : "") + " sur " + kept.length + (changed > 1 ? " ont" : " a") + " changé avec elle.") : "");
   }
@@ -311,21 +322,27 @@ var DIGEST = {"account":"AnthropicAI","read":["2120841731302154708","21212720838
     complet: "La démo a fini sa journée. Revenez demain.",
     panne: "La lecture n’a pas marché. Réessayez dans une minute."
   };
-  function say(text) { if (note) note.textContent = text; }
+  // Under the field that was just used, and nowhere else
+  function say(text, form) {
+    each(document.querySelectorAll(".note"), function (note) { note.textContent = form && form.contains(note) ? text : ""; });
+  }
 
   /* Ask a server: the posts light up one after the other while Claude reads */
   var asking = 0;
-  function ask(address, question, then) {
+  function ask(address, question, form, then) {
     var turn = ++asking;
     document.body.classList.add("reading");
-    say("Claude lit…");
+    say("Claude lit…", form);
     fetch(address, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(question) })
       .then(function (answer) { return answer.json(); })
       .catch(function () { return { why: "panne" }; })
       .then(function (answer) {
         if (turn !== asking) return; // another question went out since
         document.body.classList.remove("reading");
-        if (!answer.kept) return say(SORRY[answer.why] || SORRY.panne);
+        if (!answer.kept) {
+          mark(now.rule); // nothing changed: back to the rule the page still shows
+          return say(SORRY[answer.why] || SORRY.panne, form);
+        }
         say("");
         then(answer);
         show();
@@ -333,35 +350,32 @@ var DIGEST = {"account":"AnthropicAI","read":["2120841731302154708","21212720838
   }
 
   /* The visitor's own words */
-  var mine = $(".words");
   if (mine) mine.addEventListener("submit", function (event) {
     event.preventDefault();
     var words = mine.elements.words.value.trim();
     if (!words) return mine.elements.words.focus();
     mine.elements.words.blur();
-    var picked = $("input[name=what]:checked");
-    if (picked) picked.checked = false;
-    mine.classList.add("mine");
-    $(".now").textContent = words;
-    if (now.account !== DIGEST.account) return read(now.account, words);
-    ask("", { rule: words }, function (answer) { keep(answer.kept.map(function (post) { return drawn(DIGEST.account, post); })); });
+    mark(words);
+    if (now.account !== DIGEST.account) return read(now.account, words, mine);
+    ask("", { rule: words }, mine, function (answer) { keep(words, answer.kept.map(function (post) { return drawn(DIGEST.account, post); })); });
   });
 
   /* Another account: on the live page only */
-  function read(account, rule) {
-    ask("/digest", { account: account, rule: rule }, function (answer) {
+  function read(name, rule, form) {
+    ask("/digest", { account: name, rule: rule }, form || account, function (answer) {
+      var kept = answer.kept.map(function (post) { return drawn(answer.account, post); });
+      if (answer.account === now.account) return keep(rule, kept);
       $(".whose").textContent = "de @" + answer.account;
-      now = { account: answer.account, read: answer.read, kept: answer.kept.map(function (post) { return drawn(answer.account, post); }) };
+      now = { account: answer.account, read: answer.read, rule: rule, kept: kept };
       did("");
     });
   }
-  var account = $(".account");
   if (account) account.addEventListener("submit", function (event) {
     event.preventDefault();
     var name = account.elements.account.value.trim();
     if (!name) return account.elements.account.focus();
     account.elements.account.blur();
-    read(name, checked("what") || (mine && mine.elements.words.value.trim()) || Object.keys(DIGEST.rules)[0]);
+    read(name, now.rule);
   });
 })();
 </script>

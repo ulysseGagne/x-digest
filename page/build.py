@@ -34,11 +34,14 @@ ACCOUNT_FIELD = """      <form class="account" action="" novalidate>
         <fieldset>
           <legend>Quel compte lire?</legend>
           <div class="field"><input name="account" type="text" inputmode="url" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" maxlength="200" placeholder="x.com/AnthropicAI" aria-label="L’adresse d’un compte X"><button>Lire</button></div>
+          <p class="note" role="status"></p>
         </fieldset>
       </form>
 """
-WORDS_FIELD = """      <form class="words field" action="" novalidate><input name="words" type="text" maxlength="120" autocomplete="off" placeholder="ou dites-le dans vos mots" aria-label="Ce qui vaut votre temps, dans vos mots"><button>Relire</button></form>
-      <p class="note" role="status"></p>
+WORDS_FIELD = """      <form class="words" action="" novalidate>
+        <div class="field"><input name="words" type="text" maxlength="120" autocomplete="off" placeholder="ou dites-le dans vos mots" aria-label="Ce qui vaut votre temps, dans vos mots"><button>Relire</button></div>
+        <p class="note" role="status"></p>
+      </form>
 """
 
 
@@ -122,7 +125,7 @@ def main():
 
     def choices(name, options, picked):
         return "".join(
-            f'<label><input type="radio" name="{name}" value="{value}"{" checked" if value == picked else ""}><span>{label}</span></label>'
+            f'<label><input type="radio" name="{name}" value="{value}" autocomplete="off"{" checked" if value == picked else ""}><span>{label}</span></label>'
             for value, label in options
         )
 
