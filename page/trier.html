@@ -98,6 +98,8 @@ summary { cursor: pointer; }
 .end p { margin-top: .5rem; font-size: 1.05rem; color: #c9ccd1; }
 .end .spent { color: #fff; }
 .spent b { font-variant-numeric: tabular-nums; }
+.end .real { font-size: .9rem; line-height: 1.35; color: #a9adb4; }
+.few:empty { display: none; }
 
 .after { grid-area: after; background: var(--night); color: #dfe1e4; padding: 1.4rem .6rem 2rem; }
 .after > * { width: min(38rem, 100%); margin: 0 auto; }
@@ -185,6 +187,7 @@ footer p + p { margin-top: .5rem; }
         <h2 tabindex="-1">%%STOP%%</h2>
         <p class="few"></p>
         <p class="spent">Temps passé ici&nbsp;: <b></b></p>
+        <p class="real">%%REAL%%</p>
       </div>
     </div>
     <p class="lu" role="status"></p>
@@ -198,6 +201,8 @@ footer p + p { margin-top: .5rem; }
         <ul class="chips">%%UP%%</ul>
         <p>La fait descendre&nbsp;:</p>
         <ul class="chips">%%DOWN%%</ul>
+        <p>Arrête le fil&nbsp;:</p>
+        <ul class="chips"><li>rien</li></ul>
         <p>%%SOURCE%%</p>
       </div>
       <div>

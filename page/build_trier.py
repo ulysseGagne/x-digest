@@ -28,8 +28,8 @@ PROBLEM = "Comment apprendre sur X sans y passer la soirée?"
 FACTS = "une IA lit le fil et garde ce qui vaut la lecture, selon des règles écrites en mots simples · puis il se termine"
 QUESTION = "Qu'est-ce qui vaut votre temps?"
 STOP = "C'est tout pour aujourd'hui."
-EMPTY = "Le fil est vide."
-FEW = {5: "", 4: "S'il y en a quatre, c'est quatre. ", 3: "S'il y en a trois, c'est trois. ", 2: "S'il y en a deux, c'est deux. "}
+FEW = {5: "", 4: "S'il y en a quatre, c'est quatre.", 3: "S'il y en a trois, c'est trois.", 2: "S'il y en a deux, c'est deux."}
+REAL = "De vraies publications d'Anthropic, triées par une IA le 27 décembre 2026."
 
 TWO_SORTS = "Le tri de X, et celui-ci"
 THEIRS = "Celui de X prédit vos gestes"
@@ -133,7 +133,7 @@ def main():
             {
                 "label": answer["label"].replace("'", "’"),
                 "asks": french(asks[answer["key"]]),
-                "few": french(FEW[len(kept[answer["key"]])] + EMPTY),
+                "few": french(FEW[len(kept[answer["key"]])]),
                 "kept": [
                     {
                         "post": place[one["id"]],
@@ -160,6 +160,7 @@ def main():
         "ANSWERS": "".join(f'<button type="button" aria-pressed="false" style="--i:{i}">{french(answer["label"])}</button>' for i, answer in enumerate(feed["answers"])),
         "CARDS": "\n".join(card(post) for post in posts),
         "STOP": french(STOP),
+        "REAL": french(REAL),
         "TWO_SORTS": french(TWO_SORTS),
         "THEIRS": french(THEIRS),
         "UP": chips(UP),
