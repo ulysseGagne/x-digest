@@ -28,7 +28,7 @@ PROBLEM = "Comment apprendre sur X sans y passer la soirée?"
 FACTS = "une IA lit le fil et garde ce qui vaut la lecture, selon des règles écrites en mots simples · puis il se termine"
 QUESTION = "Qu'est-ce qui vaut votre temps?"
 STOP = "C'est tout pour aujourd'hui."
-NOTHING_BELOW = "Rien d'important n'attend plus bas."
+EMPTY = "Le fil est vide."
 FEW = {5: "", 4: "S'il y en a quatre, c'est quatre. ", 3: "S'il y en a trois, c'est trois. ", 2: "S'il y en a deux, c'est deux. "}
 
 TWO_SORTS = "Le tri de X, et celui-ci"
@@ -42,7 +42,7 @@ KEEPS = ["une idée, pas une réaction", "une source ou une vraie expérience", 
 STOPS = ["cinq, au plus"]
 FOOTER = [
     "Les publications sont vraies : celles d'Anthropic sur X, du {first} au {last}, celles qui ont pu être lues. "
-    "Claude les a lues, triées et résumées en français le 27 décembre 2026, puis a écrit le 29 pourquoi les autres partent. "
+    "Claude les a lues et triées le 27 décembre 2026, puis a écrit le 29 la ligne de chacune et la raison de celles qui partent. "
     "Cette page rejoue ce tri.",
     "Un projet d'Ulysse Gagné, sans lien avec X ni Anthropic. [Le code et les règles](https://github.com/ulysseGagne/x-digest)",
 ]
@@ -58,6 +58,13 @@ def why_out(post, answer):
     return post["out"].get(answer) or post["out"]["*"]
 
 
+def why_in(post, answer, digest):
+    """Why it stays, in a few words: the highlight of its reason in digest.json, unless feed.json says it shorter."""
+    kept = {rule["key"]: rule["kept"] for rule in digest["rules"]}[answer]
+    highlight = next(re.search("==(.+?)==", one["why"]).group(1) for one in kept if one["id"] == post["id"])
+    return post.get("stay", {}).get(answer) or highlight.rstrip(".")
+
+
 def check_feed(feed, digest):
     assert [post["id"] for post in feed["feed"]] == [post["id"] for post in digest["read"]], "the feed isn't what was read"
     kept = {rule["key"]: [post["id"] for post in rule["kept"]] for rule in digest["rules"]}
@@ -68,6 +75,8 @@ def check_feed(feed, digest):
         for answer, ids in kept.items():
             if post["id"] in ids:
                 assert post.get("more"), f"{post['id']} stays, with nothing more to say"
+                texts.append(why_in(post, answer, digest))
+                assert len(texts[-1]) <= REASON, f"{len(texts[-1])} characters: {texts[-1]}"
                 continue
             rule, reason = why_out(post, answer)
             texts.append(reason)
@@ -124,10 +133,14 @@ def main():
             {
                 "label": answer["label"].replace("'", "’"),
                 "asks": french(asks[answer["key"]]),
-                "few": french(FEW[len(kept[answer["key"]])] + NOTHING_BELOW),
+                "few": french(FEW[len(kept[answer["key"]])] + EMPTY),
                 "kept": [
-                    {"post": place[post["id"]], "why": french(post["why"]), "mark": re.search(r"<mark>.*?</mark>", french(post["why"])).group()}
-                    for post in kept[answer["key"]]
+                    {
+                        "post": place[one["id"]],
+                        "why": french(one["why"]),
+                        "short": french(f"=={why_in(posts[place[one['id']]], answer['key'], digest)}=="),
+                    }
+                    for one in kept[answer["key"]]
                 ],
             }
             for answer in feed["answers"]

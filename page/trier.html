@@ -25,7 +25,7 @@ mark { background: var(--yours); color: var(--ink); padding: .05em .2em; margin:
 /* A phone: the words, then the feed, and the question over it. */
 .page { display: grid; grid-template: "words" auto "stage" minmax(0, 1fr) / minmax(0, 1fr); height: 100vh; height: 100dvh; min-height: 27rem; }
 .side { display: contents; }
-header { grid-area: words; padding: .7rem 1rem .75rem; }
+header { grid-area: words; position: relative; z-index: 5; padding: .7rem 1rem .75rem; background: #fff; }
 .problem { font-size: .94rem; }
 h1 { margin: .1rem 0 .35rem; font-size: clamp(1.45rem, 6.5vw, 2.1rem); line-height: 1.08; letter-spacing: -.02em; }
 .facts { font-size: .88rem; line-height: 1.35; }
@@ -87,7 +87,9 @@ summary { cursor: pointer; }
 .digest summary { display: block; position: relative; padding: var(--edge) var(--side) .7rem; border-radius: var(--round); }
 .digest summary::-webkit-details-marker { display: none; }
 .digest summary span { display: block; }
-.why { margin-top: .3rem; padding-right: 1.6rem; font-size: .94rem; line-height: 1.4; color: #33373c; }
+.digest .short, .digest .why { margin-top: .2rem; padding-right: 1.6rem; font-size: .94rem; line-height: 1.4; color: #33373c; }
+.digest .why, .digest [open] .short { display: none; }
+.digest [open] .why { display: block; }
 .digest summary::after { content: "+"; position: absolute; right: .75rem; bottom: .45rem; width: 1.4rem; font-size: 1.35rem; line-height: 1.4rem; text-align: center; color: var(--soft); }
 .digest [open] summary::after { content: "−"; }
 .more { padding: 0 var(--side) .75rem; font-size: .97rem; }
@@ -121,7 +123,6 @@ footer p + p { margin-top: .5rem; }
 
 /* It's over: the page is a page again. */
 [data-state="end"] { height: auto; min-height: 100vh; min-height: 100dvh; grid-template: "words" auto "stage" auto "ask" auto "after" 1fr / minmax(0, 1fr); background: var(--night); }
-[data-state="end"] header { background: #fff; }
 [data-state="end"] .ask { grid-area: ask; width: min(38rem, 100% - 1.2rem); margin: 0 auto 1.2rem; box-shadow: none; color: var(--ink); }
 [data-state="end"] .stage { touch-action: auto; user-select: auto; -webkit-user-select: auto; }
 [data-state="end"] .feed { opacity: 0; pointer-events: none; }
@@ -152,7 +153,7 @@ footer p + p { margin-top: .5rem; }
   .digest { padding-top: 1.2rem; }
   .two { grid-template-columns: 1fr 1fr; }
 }
-@media (max-height: 560px) and (max-width: 599px) { .facts { display: none; } button { min-height: 2.35rem; } .answers { gap: .3rem; } }
+@media (max-height: 600px) and (max-width: 599px) { .facts { display: none; } button { min-height: 2.35rem; } .answers { gap: .3rem; } }
 @media (prefers-reduced-motion: reduce) { .ask button, .nudge { animation: none; } * { transition: none !important; } }
 </style>
 </head>
@@ -297,8 +298,8 @@ footer p + p { margin-top: .5rem; }
   // Slow at first, so that the eye learns the move; then the feed runs; the last posts slow down, since it ends.
   function plan(order, stays, first) {
     const slow = first ? [[430, 560, 300], [310, 400, 260], [200, 280, 230], [120, 180, 200], [70, 110, 180], [40, 60, 160]] : [[150, 220, 200], [70, 110, 170], [30, 50, 150]];
-    const pace = first ? 140 : 100;
-    const slowing = first ? [170, 210, 270, 360] : [120, 150, 190, 260];
+    const pace = first ? 125 : 100;
+    const slowing = first ? [150, 190, 250, 340] : [120, 150, 190, 260];
     const steps = order.map((post, n) => {
       const [look, read, move] = slow[n] || [0, 0, slowing[n - N + slowing.length] || pace];
       return { post, look, read, move, stays: stays.has(post) };
@@ -307,7 +308,7 @@ footer p + p { margin-top: .5rem; }
     steps.forEach((step, n) => {
       if (step.stays) {
         step.look = Math.max(step.look, 60);
-        step.read = first ? (kept ? 640 : 950) : 460;
+        step.read = first ? (kept ? 580 : 900) : 460;
         kept++;
       }
       step.rests = step.look + step.read > 0;
@@ -341,7 +342,7 @@ footer p + p { margin-top: .5rem; }
     const ranks = new Map(kept.map(({ post }, rank) => [post, rank]));
     cards.forEach((card, i) => {
       card.className = "card";
-      reasons[i].innerHTML = ranks.has(i) ? kept[ranks.get(i)].mark : posts[i].out[chosen];
+      reasons[i].innerHTML = ranks.has(i) ? kept[ranks.get(i)].short : posts[i].out[chosen];
     });
     last.className = "card last";
     gate.firstElementChild.textContent = label + "?";
@@ -428,9 +429,9 @@ footer p + p { margin-top: .5rem; }
 
   function fill(chosen) {
     const { label, asks, kept } = answers[chosen];
-    list.innerHTML = kept.map(({ post, why }) => {
+    list.innerHTML = kept.map(({ post, short, why }) => {
       const { text, more, day, link } = posts[post];
-      return `<li><details><summary><span class="text">${text}</span><span class="why">${why}</span></summary><div class="more"><p>${more}</p><p class="from">${day} · <a href="${link}" rel="noopener">la publication, sur&nbsp;X</a>&nbsp;↗</p></div></details></li>`;
+      return `<li><details><summary><span class="text">${text}</span><span class="short">${short}</span><span class="why">${why}</span></summary><div class="more"><p>${more}</p><p class="from">${day} · <a href="${link}" rel="noopener">la publication, sur&nbsp;X</a>&nbsp;↗</p></div></details></li>`;
     }).join("");
     $(".few").innerHTML = answers[chosen].few;
     $(".yours").textContent = label;
@@ -460,7 +461,7 @@ footer p + p { margin-top: .5rem; }
       item.animate([
         { transform: `translateY(${slots[rank] - item.offsetTop}px)`, clipPath: `inset(0 0 ${Math.max(0, item.offsetHeight - short)}px 0 round .6rem)` },
         { transform: "none", clipPath: "inset(0 0 0 0 round .6rem)" },
-      ], { ...slow, delay: rank * 40 });
+      ], slow);
     });
     const heading = end.firstElementChild;
     heading.animate([{ transform: `translateY(${door + (size.card - heading.offsetHeight) / 2 - heading.offsetTop}px)` }, { transform: "none" }], slow);
