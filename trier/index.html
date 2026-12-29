@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#ffffff">
 <title>X, transformé en plateforme d’apprentissage</title>
-<meta name="description" content="une IA lit le fil et garde ce qui vaut la lecture, selon des règles écrites en mots simples · puis il se termine">
+<meta name="description" content="une IA lit le fil et garde ce qui vaut la lecture, selon des règles écrites en mots simples · puis le fil se termine">
 <link rel="canonical" href="https://ulyssegagne.github.io/x-digest/trier/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c0d0f'/%3E%3Cpath d='M6 9h20M6 23h20' stroke='%23555' stroke-width='4'/%3E%3Cpath d='M6 16h20' stroke='%23ffe45e' stroke-width='5'/%3E%3C/svg%3E">
 <style>
@@ -23,7 +23,7 @@ mark { background: var(--yours); color: var(--ink); padding: .05em .2em; margin:
 .lu { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* A phone: the words, then the feed, and the question over it. */
-.page { display: grid; grid-template: "words" auto "stage" minmax(0, 1fr) / minmax(0, 1fr); height: 100vh; height: 100dvh; min-height: 27rem; }
+.page { display: grid; grid-template: "words" auto "stage" minmax(auto, 1fr) / minmax(0, 1fr); height: 100vh; height: 100dvh; min-height: 27rem; }
 .side { display: contents; }
 header { grid-area: words; position: relative; z-index: 5; padding: .7rem 1rem .75rem; background: #fff; }
 .problem { font-size: .94rem; }
@@ -34,12 +34,12 @@ h1 { margin: .1rem 0 .35rem; font-size: clamp(1.45rem, 6.5vw, 2.1rem); line-heig
 .ask h2 { font-size: 1.2rem; line-height: 1.2; }
 .answers { display: grid; gap: .4rem; margin-top: .55rem; }
 button { min-height: 2.65rem; padding: .3rem .8rem; border: 2px solid #000; border-radius: 0; background: #fff; color: var(--ink); font: 600 1rem/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; text-align: left; cursor: pointer; touch-action: manipulation; }
-/* The move, shown without a word: a light goes from one answer to the next. */
-.ask button { animation: passing 5s calc(1.2s + var(--i) * 1s) infinite; }
-@keyframes passing { 0%, 24%, 100% { background: #fff; } 9% { background: var(--yours); } }
-.ask button[aria-pressed="true"], .ask:hover button, [data-state="sort"] .ask button { animation: none; }
-.ask button[aria-pressed="true"], .ask button:active { background: var(--yours); }
-@media (hover: hover) { .ask button:hover { background: var(--yours); } }
+/* The move, shown without a word: a gleam runs down the answers. Never a whole one lit: that one would look chosen. */
+.ask button { background: linear-gradient(100deg, #fff 41%, var(--yours) 50%, #fff 59%) 100% 0 / 250% 100% no-repeat; animation: passing 4s calc(1s + var(--i) * .16s) infinite; }
+@keyframes passing { 0% { background-position: 100% 0; } 22%, 100% { background-position: 0 0; } }
+.ask:hover button, [data-state="sort"] .ask button, [data-state="end"] .ask button { background: #fff; animation: none; }
+.ask .answers button[aria-pressed="true"], .ask .answers button:active { background: var(--yours); }
+@media (hover: hover) { .ask .answers button:hover { background: var(--yours); } }
 :focus-visible { outline: 3px solid #1d6fff; outline-offset: 2px; }
 h2:focus { outline: none; }
 .nudge { animation: nudge .3s; }
@@ -75,6 +75,7 @@ h2:focus { outline: none; }
 .gate { position: absolute; z-index: 2; left: 0; right: 0; top: 0; height: 2.5rem; padding: .3rem 0; display: flex; align-items: center; gap: .6rem; background: var(--night); visibility: hidden; font-size: .95rem; white-space: nowrap; }
 .gate::before { content: ""; order: 1; flex: 1; height: 3px; background: var(--yours); }
 .gate b, .flying { padding: .3rem .7rem; background: var(--yours); color: var(--ink); font-weight: 700; line-height: 1.3rem; }
+.gate b { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .gate span { order: 2; min-width: 4.8rem; text-align: right; font-variant-numeric: tabular-nums; }
 .flying { position: fixed; z-index: 9; top: 0; left: 0; font-size: .95rem; white-space: nowrap; transform-origin: 0 0; pointer-events: none; }
 .last { z-index: 0; background: none; contain: layout style; overflow: visible; display: flex; align-items: center; }
@@ -168,7 +169,7 @@ footer p + p { margin-top: .5rem; }
     <header>
       <p class="problem">Comment apprendre sur X sans y passer la soirée?</p>
       <h1>X, transformé en plateforme d’apprentissage</h1>
-      <p class="facts">une IA lit le fil et garde ce qui vaut la lecture, selon des règles écrites en mots simples · puis il se termine</p>
+      <p class="facts">une IA lit le fil et garde ce qui vaut la lecture, selon des règles écrites en mots simples · puis le fil se termine</p>
     </header>
     <section class="ask" aria-labelledby="question">
       <h2 id="question">Qu’est-ce qui vaut votre temps?</h2>

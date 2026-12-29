@@ -25,7 +25,7 @@ RULES = 6                           # the five of regles.txt, then « cinq au pl
 
 HEADING = "X, transformé en plateforme d'apprentissage"
 PROBLEM = "Comment apprendre sur X sans y passer la soirée?"
-FACTS = "une IA lit le fil et garde ce qui vaut la lecture, selon des règles écrites en mots simples · puis il se termine"
+FACTS = "une IA lit le fil et garde ce qui vaut la lecture, selon des règles écrites en mots simples · puis le fil se termine"
 QUESTION = "Qu'est-ce qui vaut votre temps?"
 STOP = "C'est tout pour aujourd'hui."
 FEW = {5: "", 4: "S'il y en a quatre, c'est quatre.", 3: "S'il y en a trois, c'est trois.", 2: "S'il y en a deux, c'est deux."}
