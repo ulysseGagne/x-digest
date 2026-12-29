@@ -158,6 +158,11 @@ footer p + p { margin-top: .5rem; }
   .answers { gap: .3rem; margin-top: .4rem; }
   button { min-height: 2.05rem; }
 }
+@media (max-height: 365px) and (min-width: 600px) and (orientation: landscape) {
+  .problem { display: none; }
+  header, [data-state="sort"] header { padding-top: .5rem; }
+  button { min-height: 1.9rem; }
+}
 @media (min-width: 860px) and (min-height: 620px) {
   header, [data-state="sort"] header { padding-top: 2.2rem; }
   h1 { margin: .3rem 0 .8rem; font-size: 2.3rem; }
