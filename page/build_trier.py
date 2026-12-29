@@ -20,16 +20,18 @@ import re
 from build import ADDRESS, check, day, french, posted
 
 OUTPUT = "trier/index.html"
-LINE, REASON, MORE = 80, 32, 170    # characters at most
+LINE, REASON, MORE = 86, 32, 170    # characters at most
 RULES = 6                           # the five of regles.txt, then « cinq au plus, jamais de remplissage »
 
 HEADING = "X, transformé en plateforme d'apprentissage"
 PROBLEM = "Comment apprendre sur X sans y passer la soirée?"
 FACTS = "une IA lit le fil et garde ce qui vaut la lecture, selon des règles écrites en mots simples · puis le fil se termine"
+WHOSE = "Voici le fil d'Anthropic, une compagnie d'IA."
 QUESTION = "Qu'est-ce qui vaut votre temps?"
+AGAIN = "Le même fil, trié autrement"
 STOP = "C'est tout pour aujourd'hui."
 FEW = {5: "", 4: "S'il y en a quatre, c'est quatre.", 3: "S'il y en a trois, c'est trois.", 2: "S'il y en a deux, c'est deux."}
-REAL = "De vraies publications d'Anthropic, triées par une IA le 27 décembre 2026."
+REAL = "De vraies publications d'Anthropic. Une IA les a triées le 27 décembre 2026; cette page rejoue son tri."
 
 TWO_SORTS = "Le tri de X, et celui-ci"
 THEIRS = "Celui de X prédit vos gestes"
@@ -96,8 +98,8 @@ def card(post):
     )
 
 
-def chips(words):
-    return "".join(f"<li>{french(word)}</li>" for word in words)
+def words(some):
+    return "".join(f"<li>{french(word)}</li>" for word in some)
 
 
 def main():
@@ -156,20 +158,22 @@ def main():
         "ADDRESS": ADDRESS + "trier/",
         "PROBLEM": french(PROBLEM),
         "FACTS": french(FACTS),
+        "WHOSE": french(WHOSE),
         "QUESTION": french(QUESTION),
+        "AGAIN": french(AGAIN),
         "ANSWERS": "".join(f'<button type="button" aria-pressed="false" style="--i:{i}">{french(answer["label"])}</button>' for i, answer in enumerate(feed["answers"])),
         "CARDS": "\n".join(card(post) for post in posts),
         "STOP": french(STOP),
         "REAL": french(REAL),
         "TWO_SORTS": french(TWO_SORTS),
         "THEIRS": french(THEIRS),
-        "UP": chips(UP),
-        "DOWN": chips(DOWN),
+        "UP": words(UP),
+        "DOWN": words(DOWN),
         "SOURCE": french(SOURCE),
         "OURS": french(OURS),
-        "KEEPS": chips(KEEPS),
-        "STOPS": chips(STOPS),
-        "RULES": french(rules),
+        "KEEPS": words(KEEPS),
+        "STOPS": words(STOPS),
+        "RULES": french(rules.replace("==", "\0")).replace("\0", "=="),    # word for word: its own « == » isn't a highlight
         "FOOTER": "".join(f"<p>{french(line.format(first=day(dates[0]), last=day(dates[-1]) + ' 2026'))}</p>" for line in FOOTER),
         "DATA": json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"),
     }.items():

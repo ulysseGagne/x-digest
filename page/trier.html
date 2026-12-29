@@ -30,16 +30,19 @@ header { grid-area: words; position: relative; z-index: 5; padding: .7rem 1rem .
 h1 { margin: .1rem 0 .35rem; font-size: clamp(1.45rem, 6.5vw, 2.1rem); line-height: 1.08; letter-spacing: -.02em; }
 .facts { font-size: .88rem; line-height: 1.35; }
 
-.ask { grid-area: stage; align-self: end; z-index: 4; margin: .6rem; padding: .7rem .8rem .8rem; background: #fff; border: 3px solid #000; box-shadow: 0 0 0 .6rem var(--night), 0 -2.5rem 2.5rem .6rem var(--night); }
+.ask { grid-area: stage; align-self: end; position: relative; z-index: 4; margin: .6rem; padding: .7rem .8rem .8rem; background: #fff; border: 3px solid #000; box-shadow: 0 0 0 .6rem var(--night); }
+[data-state="pour"] .ask::before { content: ""; position: absolute; inset: auto calc(-3px - .6rem) calc(100% + 3px + .55rem); height: 3.6rem; background: linear-gradient(transparent, var(--night)); pointer-events: none; }
+.whose { margin-bottom: .15rem; font-size: .88rem; line-height: 1.35; }
 .ask h2 { font-size: 1.2rem; line-height: 1.2; }
+.again { display: none; }
 .answers { display: grid; gap: .4rem; margin-top: .55rem; }
 button { min-height: 2.65rem; padding: .3rem .8rem; border: 2px solid #000; border-radius: 0; background: #fff; color: var(--ink); font: 600 1rem/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; text-align: left; cursor: pointer; touch-action: manipulation; }
 /* The move, shown without a word: a gleam runs down the answers. Never a whole one lit: that one would look chosen. */
 .ask button { background: linear-gradient(100deg, #fff 41%, var(--yours) 50%, #fff 59%) 100% 0 / 250% 100% no-repeat; animation: passing 4s calc(1s + var(--i) * .16s) infinite; }
 @keyframes passing { 0% { background-position: 100% 0; } 22%, 100% { background-position: 0 0; } }
 .ask:hover button, [data-state="sort"] .ask button, [data-state="end"] .ask button { background: #fff; animation: none; }
-.ask .answers button[aria-pressed="true"], .ask .answers button:active { background: var(--yours); }
-@media (hover: hover) { .ask .answers button:hover { background: var(--yours); } }
+.ask .answers button[aria-pressed="true"], .ask .answers button:active { background: var(--yours); color: var(--ink); }
+@media (hover: hover) { .ask .answers button:hover { background: var(--yours); color: var(--ink); } }
 :focus-visible { outline: 3px solid #1d6fff; outline-offset: 2px; }
 h2:focus { outline: none; }
 .nudge { animation: nudge .3s; }
@@ -64,7 +67,8 @@ h2:focus { outline: none; }
 /* Not worth it: its light goes out, and its reason is all that's lit. */
 .out { z-index: 1; background: #1b1d21; color: #5d636b; }
 .out .top, .stay .top { opacity: 0; }
-.out .reason { color: #fff; opacity: 1; }
+.out .reason { display: flex; color: #fff; opacity: 1; }
+.reason s { flex: 1; min-width: 0; margin-left: .6rem; overflow: hidden; text-overflow: ellipsis; font-size: .9rem; font-weight: 400; color: #868c94; opacity: var(--gone, 0); }
 .out .text { opacity: calc(1 - var(--gone, 0) * 1.4); }
 /* Worth it: it stays lit, and joins the others at the top. */
 .stay { z-index: 3; }
@@ -76,7 +80,7 @@ h2:focus { outline: none; }
 .gate::before { content: ""; order: 1; flex: 1; height: 3px; background: var(--yours); }
 .gate b, .flying { padding: .3rem .7rem; background: var(--yours); color: var(--ink); font-weight: 700; line-height: 1.3rem; }
 .gate b { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.gate span { order: 2; min-width: 4.8rem; text-align: right; font-variant-numeric: tabular-nums; }
+.gate span { order: 2; min-width: 5.2rem; text-align: right; font-variant-numeric: tabular-nums; }
 .flying { position: fixed; z-index: 9; top: 0; left: 0; font-size: .95rem; white-space: nowrap; transform-origin: 0 0; pointer-events: none; }
 .last { z-index: 0; background: none; contain: layout style; overflow: visible; display: flex; align-items: center; }
 .last, .end h2 { font-size: clamp(1.4rem, 6.2vw, 2rem); font-weight: 700; line-height: 1.15; letter-spacing: -.015em; color: #fff; }
@@ -109,9 +113,9 @@ h3 { font-size: 1.2rem; line-height: 1.25; color: #fff; }
 .two > div { padding: .85rem .9rem 1rem; border: 1px solid #44484f; border-radius: var(--round); }
 .two h4 { margin: 0; font-size: 1.05rem; line-height: 1.3; color: #fff; }
 .two p { margin-top: .7rem; font-size: .9rem; color: #a9adb4; }
-.chips { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .35rem; }
-.chips li { padding: .14rem .5rem; border: 1px solid #5b6067; border-radius: 1rem; font-size: .92rem; }
-.chips .yours { border-color: var(--yours); background: var(--yours); color: var(--ink); font-weight: 700; }
+.words { margin-top: .1rem; line-height: 1.5; color: #fff; }
+.words li { display: inline; }
+.words li + li::before { content: " · "; color: #a9adb4; }
 .after details { border-top: 1px solid #33363c; }
 .after summary { padding: .85rem 0; font-weight: 600; color: #fff; }
 .after .two + details { margin-top: 1.6rem; }
@@ -129,6 +133,13 @@ footer p + p { margin-top: .5rem; }
 [data-state="end"] .ask { grid-area: ask; width: min(38rem, 100% - 1.2rem); margin: 0 auto 1.2rem; box-shadow: none; color: var(--ink); }
 [data-state="end"] .stage { touch-action: auto; user-select: auto; -webkit-user-select: auto; }
 [data-state="end"] .feed { opacity: 0; pointer-events: none; }
+/* On a phone, the question is then below the end: a way to go on, that mustn't look like the start. */
+@media not ((min-width: 860px) or ((min-width: 600px) and (orientation: landscape))) {
+  [data-state="end"] .ask { padding: .8rem .9rem 1rem; background: none; border: 1px solid #44484f; border-radius: var(--round); color: #fff; }
+  [data-state="end"] .ask button { min-height: 2.5rem; border-width: 1px; border-color: #868c94; background: none; color: #fff; }
+  [data-state="end"] :is(.whose, .first, .ask button[aria-pressed="true"]) { display: none; }
+  [data-state="end"] .again { display: inline; }
+}
 
 /* Wide enough: the words and the question on the left, the feed on the right. */
 @media (min-width: 860px), (min-width: 600px) and (orientation: landscape) {
@@ -137,6 +148,7 @@ footer p + p { margin-top: .5rem; }
   .side { grid-area: side; display: block; position: sticky; top: 0; height: 100vh; height: 100dvh; overflow: auto; background: #fff; }
   header, [data-state="sort"] header { position: static; width: auto; height: auto; padding: 1.4rem 1.4rem 1.1rem; clip-path: none; }
   .ask, [data-state="sort"] .ask, [data-state="end"] .ask { width: auto; margin: 0 1.4rem 1.4rem; box-shadow: none; visibility: visible; translate: none; transition: none; }
+  .ask::before { display: none; }
 }
 @media (max-height: 480px) and (min-width: 600px) and (orientation: landscape) {
   header, [data-state="sort"] header { padding: .7rem 1.2rem .6rem; }
@@ -172,7 +184,8 @@ footer p + p { margin-top: .5rem; }
       <p class="facts">%%FACTS%%</p>
     </header>
     <section class="ask" aria-labelledby="question">
-      <h2 id="question">%%QUESTION%%</h2>
+      <p class="whose">%%WHOSE%%</p>
+      <h2 id="question"><span class="first">%%QUESTION%%</span><span class="again">%%AGAIN%%</span></h2>
       <div class="answers">%%ANSWERS%%</div>
     </section>
   </div>
@@ -199,19 +212,19 @@ footer p + p { margin-top: .5rem; }
       <div>
         <h4>%%THEIRS%%</h4>
         <p>Fait monter une publication&nbsp;:</p>
-        <ul class="chips">%%UP%%</ul>
+        <ul class="words">%%UP%%</ul>
         <p>La fait descendre&nbsp;:</p>
-        <ul class="chips">%%DOWN%%</ul>
+        <ul class="words">%%DOWN%%</ul>
         <p>Arrête le fil&nbsp;:</p>
-        <ul class="chips"><li>rien</li></ul>
+        <ul class="words"><li>rien</li></ul>
         <p>%%SOURCE%%</p>
       </div>
       <div>
         <h4>%%OURS%%</h4>
         <p>Garde une publication&nbsp;:</p>
-        <ul class="chips"><li class="yours"></li>%%KEEPS%%</ul>
+        <ul class="words"><li><mark class="yours"></mark></li>%%KEEPS%%</ul>
         <p>Arrête le fil&nbsp;:</p>
-        <ul class="chips">%%STOPS%%</ul>
+        <ul class="words">%%STOPS%%</ul>
       </div>
     </div>
     <details>
@@ -351,7 +364,7 @@ footer p + p { margin-top: .5rem; }
     const ranks = new Map(kept.map(({ post }, rank) => [post, rank]));
     cards.forEach((card, i) => {
       card.className = "card";
-      reasons[i].innerHTML = ranks.has(i) ? kept[ranks.get(i)].short : posts[i].out[chosen];
+      reasons[i].innerHTML = ranks.has(i) ? kept[ranks.get(i)].short : `${posts[i].out[chosen]} <s>${posts[i].text}</s>`;
     });
     last.className = "card last";
     gate.firstElementChild.textContent = label + "?";
@@ -429,7 +442,7 @@ footer p + p { margin-top: .5rem; }
 
     gate.style.visibility = time >= 0 ? "visible" : "hidden";
     gate.style.transform = `translate3d(0, ${(door - size.gate).toFixed(2)}px, 0)`;
-    gate.lastElementChild.textContent = "encore " + (N - now - (time >= current.judged ? 1 : 0));
+    gate.lastElementChild.textContent = (N - now - (time >= current.judged ? 1 : 0)) + " à trier";
     run.door = door;
     run.slots = [...ranks].map(([, rank]) => size.top + pileAbove(rank));
   }
