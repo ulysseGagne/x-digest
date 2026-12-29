@@ -26,12 +26,12 @@ RULES = 6                           # the five of regles.txt, then « cinq au pl
 HEADING = "X, transformé en plateforme d'apprentissage"
 PROBLEM = "Comment apprendre sur X sans y passer la soirée?"
 FACTS = "une IA lit le fil et garde ce qui vaut la lecture, selon des règles écrites en mots simples · puis le fil se termine"
-WHOSE = "Voici le fil d'Anthropic, une compagnie d'IA."
+WHOSE = "Voici le fil d'Anthropic, une compagnie d'IA, publicité comprise."
 QUESTION = "Qu'est-ce qui vaut votre temps?"
 AGAIN = "Le même fil, trié autrement"
 STOP = "C'est tout pour aujourd'hui."
-FEW = {5: "", 4: "S'il y en a quatre, c'est quatre.", 3: "S'il y en a trois, c'est trois.", 2: "S'il y en a deux, c'est deux."}
-REAL = "De vraies publications d'Anthropic. Une IA les a triées le 27 décembre 2026; cette page rejoue son tri."
+FEW = {5: "Cinq publications, la plus utile en premier.", 4: "S'il y en a quatre, c'est quatre.", 3: "S'il y en a trois, c'est trois.", 2: "S'il y en a deux, c'est deux."}
+REAL = "De vraies publications, triées et résumées par une IA en décembre 2026. Cette page rejoue le tri."
 
 TWO_SORTS = "Le tri de X, et celui-ci"
 THEIRS = "Celui de X prédit vos gestes"
