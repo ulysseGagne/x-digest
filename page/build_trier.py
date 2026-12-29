@@ -26,7 +26,7 @@ RULES = 6                           # the five of regles.txt, then « cinq au pl
 HEADING = "X, transformé en plateforme d'apprentissage"
 PROBLEM = "Comment apprendre sur X sans y passer la soirée?"
 FACTS = "une IA lit le fil et garde ce qui vaut la lecture, selon des règles écrites en mots simples · puis le fil se termine"
-WHOSE = "Voici le fil d'Anthropic, une compagnie d'IA, publicité comprise."
+WHOSE = "Exemple : le fil d'Anthropic, une compagnie d'IA, résumé en français."
 QUESTION = "Qu'est-ce qui vaut votre temps?"
 AGAIN = "Le même fil, trié autrement"
 STOP = "C'est tout pour aujourd'hui."
@@ -44,7 +44,7 @@ KEEPS = ["une idée, pas une réaction", "une source ou une vraie expérience", 
 STOPS = ["cinq, au plus"]
 FOOTER = [
     "Les publications sont vraies : celles d'Anthropic sur X, du {first} au {last}, celles qui ont pu être lues. "
-    "Claude les a lues et triées le 27 décembre 2026, puis a écrit le 29 la ligne de chacune et la raison de celles qui partent. "
+    "Claude les a lues et triées le 27 décembre 2026, puis a écrit, le 29, leurs résumés en français et la raison de celles qui partent. "
     "Cette page rejoue ce tri.",
     "Un projet d'Ulysse Gagné, sans lien avec X ni Anthropic. [Le code et les règles](https://github.com/ulysseGagne/x-digest)",
 ]
