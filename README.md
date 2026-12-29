@@ -15,12 +15,13 @@ X's own feed is ranked by an AI too, which predicts, among other things, [how lo
 - `page/digest.json`: the posts read (their numbers and dates), and what each rule kept: one sentence for what the post says, one for why it passed. All of it was written by Claude from the posts, on December 27, 2026, then checked against them.
 - `page/template.html` and `page/build.py` make the page; `page/images.swift` draws the two images.
 - `trier/index.html` is a second page, still being tried: the same posts as a feed that pours. Say what's worth your time, and it gets sorted in front of you, each post going out with its reason, until the feed ends.
-- `page/feed.json`: for that page, one line for what each post says, and for each answer, the number of the rule it fails and that rule in a few words. `page/trier.html` and `page/build_trier.py` make it.
+- `page/feed.json`: for that page, one line for what each post says, and for each answer, the number of the rule it fails and that rule in a few words. `page/trier.html` and `page/build_trier.py` make it; `page/bench.html` plays it hundreds of times, at fourteen screen sizes, with silly moves, and says what broke.
 
 ```bash
 python3 page/build.py       # index.html, from digest.json: no dependency
 python3 page/build_trier.py # trier/index.html, from feed.json and digest.json
 swift page/images.swift     # images/, on a Mac
+python3 -m http.server 8437 --bind 127.0.0.1 # then localhost:8437/page/bench.html
 ```
 
 The build refuses what doesn't hold: a date that isn't the one written in the post's own number, more than five posts for a rule, a post kept that was never read, a sentence too long to be read at a glance, a post let go without a reason.

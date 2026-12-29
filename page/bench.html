@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>The sorting page, played hundreds of times</title>
+<!--
+  Plays trier/index.html again and again with silly moves (another answer midway,
+  a screen that changes size, taps, wheels, drags), on a clock that only moves when
+  told to: a sort of fourteen seconds takes a blink. Then says what broke.
+
+  From the repository's folder:
+      python3 -m http.server 8437 --bind 127.0.0.1
+  then http://localhost:8437/page/bench.html?rounds=300&seed=1
+  A round that broke, alone, move by move: ?seed=1&only=281
+  With larger text, in percent: &zoom=150. Without animation: &still=1
+
+  Keep the window in view: a browser stops drawing a page that nobody sees.
+  To stop the page where you want to look at it, with ?rounds=0, in the console:
+      await open(390, 664); pick(1); win.go(3000)
+-->
+<body style="margin: 0; padding: 12px; background: #9aa; font: 14px/1.5 ui-monospace, monospace">
+<pre id="result" style="margin: 0 0 12px; white-space: pre-wrap">Playing…</pre>
+<script>
+"use strict";
+const asked = new URLSearchParams(location.search);
+const SIZES = [[390, 664], [320, 568], [600, 360], [375, 547], [360, 740], [360, 547], [844, 390], [740, 340], [667, 375], [768, 1024], [1024, 768], [1440, 813], [1280, 720], [2560, 1300]];
+
+/* The real page in a frame, on a clock of its own */
+
+const CLOCK = `<script>(() => {
+  let now = 0, id = 0, queue = new Map();
+  window.requestAnimationFrame = (f) => { queue.set(++id, f); return id; };
+  window.cancelAnimationFrame = (i) => queue.delete(i);
+  performance.now = () => now;
+  window.errors = [];
+  addEventListener("error", (e) => errors.push(e.message));
+  addEventListener("unhandledrejection", (e) => errors.push(String(e.reason)));
+  window.step = (ms) => { now += ms; const all = [...queue.values()]; queue = new Map(); all.forEach((f) => f(now)); };
+  window.go = (ms, by = 16) => { for (let t = 0; t < ms; t += by) step(by); };
+})()<\/script>`;
+let frame, win, doc, data;
+
+async function open(w, h, { still = asked.get("still") === "1", zoom = +(asked.get("zoom") ?? 100) } = {}) {
+  if (frame) frame.remove();
+  const html = await (await fetch("../trier/index.html", { cache: "no-store" })).text();
+  data = JSON.parse(html.match(/const \{ posts, answers \} = (.*);\n/)[1]);
+  frame = document.createElement("iframe");
+  frame.style.cssText = `border: 0; width: ${w}px; height: ${h}px; background: #fff; display: block`;
+  const ready = new Promise((r) => frame.onload = r);
+  const more = (still ? `<script>{ const real = matchMedia.bind(window); window.matchMedia = (q) => q.includes("reduced-motion") ? { matches: true, addEventListener() {} } : real(q); }<\/script>` : "")
+    + (zoom !== 100 ? `<style>html { font-size: ${zoom}% !important; }</style>` : "");
+  frame.srcdoc = html.replace("<head>", "<head>" + CLOCK).replace("</head>", more + "</head>");
+  document.body.append(frame);
+  await ready;
+  win = frame.contentWindow;
+  doc = frame.contentDocument;
+  win.go(400);
+}
+const $ = (selector) => doc.querySelector(selector), $$ = (selector) => [...doc.querySelectorAll(selector)];
+const state = () => $(".page").dataset.state;
+const pick = (i) => $$(".answers button")[i].click();
+const point = (type, y) => (type === "pointerdown" ? $(".stage") : win).dispatchEvent(new win.PointerEvent(type, { clientX: 60, clientY: y, pointerId: 1, isPrimary: true, bubbles: true }));
+// The page only learns its new size once the browser has drawn it.
+const drawn = () => new Promise((f) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(f))));
+
+/* What must hold, at any time */
+
+function* broken(w, chosen) {
+  if (win.errors.length) yield "an error: " + win.errors[0];
+  if (doc.documentElement.scrollWidth > w) yield "wider than the screen";
+  if ($$(".answers button").findIndex((b) => b.getAttribute("aria-pressed") === "true") !== chosen) yield "the wrong answer is lit";
+  const stage = $(".stage").getBoundingClientRect();
+  if (state() === "sort") {
+    const gate = $(".gate").getBoundingClientRect(), stay = $$(".card.stay");
+    if ($(".gate").style.visibility === "visible" && (gate.top < stage.top - 1 || gate.bottom > stage.bottom - 40)) yield "the answer that sorts is out of sight";
+    if (stay.some((card) => card.style.visibility !== "visible" || card.getBoundingClientRect().top < stage.top - 1)) yield "a post that stays is out of sight";
+  }
+  if (state() === "end") {
+    const kept = $$(".digest li").length;
+    if (kept !== data.answers[chosen].kept.length) yield "not this answer's posts";
+    if (kept + $$(".went li").length !== data.posts.length) yield "a post is missing";
+    if ($$(".card.stay, .gate").some((one) => one.style.visibility === "visible")) yield "the sort still shows";
+    if ($(".digest").hidden || $(".after").hidden) yield "the end is hidden";
+  }
+}
+
+/* The rounds */
+
+// The same seed and round give the same moves.
+const dice = (s) => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 2 ** 32; };
+
+async function play(count, seed = 1, only = -1) {
+  const wrong = [], moves = [], tally = { rounds: 0, answers: 0, resizes: 0, taps: 0, wheels: 0, drags: 0 };
+  let longest = 0;
+  for (let round = Math.max(only, 0); round < (only < 0 ? count : only + 1); round++) {
+    const random = dice(seed * 1e5 + round), any = (n) => Math.floor(random() * n);
+    let [w, h] = SIZES[any(SIZES.length)], chosen = -1;
+    const look = (move) => {
+      moves.push(`${w}×${h}, ${move}: ${state()}`);
+      for (const what of broken(w, chosen)) wrong.push(`${what}: ${w}×${h}, answer ${chosen}, ${move} (?seed=${seed}&only=${round})`);
+    };
+    const answer = (i) => { chosen = i; pick(i); tally.answers++; };
+    await open(w, h);
+    tally.rounds++;
+    for (let left = 3 + any(8); left; left--) {
+      const what = random(), stage = $(".stage").getBoundingClientRect(), y = stage.top + 20 + random() * Math.max(10, stage.height - 60);
+      let move = "waiting";
+      if (what < .3) { answer(any(data.answers.length)); move = "answer " + chosen; }
+      else if (what < .4) { [w, h] = SIZES[any(SIZES.length)]; frame.style.width = w + "px"; frame.style.height = h + "px"; tally.resizes++; await drawn(); move = "resized"; }
+      else if (what < .55) { point("pointerdown", y); win.go(any(120)); point("pointerup", y); tally.taps++; move = "tap"; }
+      else if (what < .65) { $(".stage").dispatchEvent(new win.WheelEvent("wheel", { deltaY: (random() - .5) * 6000, bubbles: true })); tally.wheels++; move = "wheel"; }
+      else if (what < .75) { point("pointerdown", y); for (let k = 0; k < 6; k++) { win.go(16); point("pointermove", y + (random() - .5) * 400); } point("pointerup", y); tally.drags++; move = "drag"; }
+      const ms = any(5000);
+      win.go(ms, random() < .2 ? 200 : 16); // one time in five, a slow machine
+      look(`${move}, then ${ms} ms`);
+    }
+    if (chosen < 0) answer(any(data.answers.length));
+    let ms = 0;
+    while (state() === "sort" && ms < 60000) { win.step(16); ms += 16; }
+    longest = Math.max(longest, ms);
+    if (state() !== "end") wrong.push(`it never ends: ${w}×${h}, answer ${chosen} (?seed=${seed}&only=${round})`);
+    look("the end");
+  }
+  return [
+    Object.entries(tally).map(([what, n]) => `${n} ${what}`).join(", ") + `; ${(longest / 1000).toFixed(1)} s at most to the end`,
+    wrong.length ? `${wrong.length} wrong:\n${wrong.slice(0, 20).join("\n")}` : "Nothing wrong.",
+    ...(only < 0 ? [] : moves),
+  ].join("\n");
+}
+
+const say = (text) => document.querySelector("#result").textContent = text;
+if (asked.get("rounds") === "0") say("Ready.");
+else play(+(asked.get("rounds") ?? 100), +(asked.get("seed") ?? 1), +(asked.get("only") ?? -1)).then(say, (error) => say("The bench itself broke: " + error));
+</script>
